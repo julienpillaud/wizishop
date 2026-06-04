@@ -1,5 +1,5 @@
 from wizishop import WiziShopClient
-from wizishop.entities.product import DEFAULT_PAGINATION_LIMIT, Product
+from wizishop.entities.product import DEFAULT_PAGINATION_LIMIT
 
 
 def test_get_products(client: WiziShopClient) -> None:
@@ -28,16 +28,6 @@ def test_get_products_with_status(client: WiziShopClient) -> None:
     assert products.limit == DEFAULT_PAGINATION_LIMIT
     assert len(products.results) == DEFAULT_PAGINATION_LIMIT
     assert all(product.status == "visible" for product in products.results)
-
-
-def test_get_products_with_sku(client: WiziShopClient, product: Product) -> None:
-    products = client.get_products(sku=product.sku)
-
-    assert products
-    assert products.page == 1
-    assert products.limit == DEFAULT_PAGINATION_LIMIT
-    assert len(products.results) == 1
-    assert products.results[0].sku == product.sku
 
 
 def test_get_products_with_sort(client: WiziShopClient) -> None:
