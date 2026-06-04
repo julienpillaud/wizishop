@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/julienpillaud/wizishop/compare/0.3.1...0.4.0) (2026-06-04)
+
+
+### Features
+
+* refacto ([#5](https://github.com/julienpillaud/wizishop/issues/5)) ([7511169](https://github.com/julienpillaud/wizishop/commit/7511169107575cc4a42a5eab82f9756888bb13dd))
+
 ## [0.3.1](https://github.com/julienpillaud/wizishop/compare/0.3.0...0.3.1) (2026-05-15)
 
 
