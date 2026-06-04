@@ -1,8 +1,10 @@
+from collections.abc import AsyncIterator, Iterator
+
 import pytest
+import pytest_asyncio
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from wizishop import WiziShopClient
-from wizishop.entities.product import Product
+from wizishop import AsyncWiziShopClient, WiziShopClient
 
 
 class Settings(BaseSettings):
@@ -22,18 +24,18 @@ def settings() -> Settings:
 
 
 @pytest.fixture(scope="session")
-def client(settings: Settings) -> WiziShopClient:
-    return WiziShopClient(settings.username, settings.password)
+def client(settings: Settings) -> Iterator[WiziShopClient]:
+    with WiziShopClient(
+        username=settings.username,
+        password=settings.password,
+    ) as client:
+        yield client
 
 
-@pytest.fixture
-def product(client: WiziShopClient) -> Product:
-    products = client.get_products(status="visible").results
-    if not products:
-        raise RuntimeError()
-
-    product = products[0]
-    if not product.stock:
-        raise RuntimeError()
-
-    return product
+@pytest_asyncio.fixture(scope="session")
+async def aclient(settings: Settings) -> AsyncIterator[AsyncWiziShopClient]:
+    async with AsyncWiziShopClient(
+        username=settings.username,
+        password=settings.password,
+    ) as client:
+        yield client

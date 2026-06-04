@@ -1,4 +1,5 @@
-from typing import Any
+from types import TracebackType
+from typing import cast
 
 import httpx
 
@@ -10,30 +11,14 @@ from wizishop.entities.product import (
 )
 from wizishop.entities.response import WiziShopResponse
 from wizishop.entities.sku import UpdateStockMethod
-from wizishop.exceptions import WiziShopError
-from wizishop.mixin import WiziShopMixin
+from wizishop.mixin import ClientMixin
+from wizishop.types import JsonValue, QueryParams
 
 
-class SyncClient(WiziShopMixin):
-    def __init__(self, shop_id: str, headers: dict[str, str]) -> None:
-        self._shop_id = shop_id
-        self._headers = headers
-
-    def _request(
-        self,
-        method: str,
-        url: str,
-        params: dict[str, Any] | None = None,
-        json: Any | None = None,
-    ) -> httpx.Response:
-        try:
-            with httpx.Client(headers=self._headers, timeout=2) as client:
-                response = client.request(method, url, params=params, json=json)
-            response.raise_for_status()
-        except httpx.HTTPError as error:
-            raise WiziShopError(str(error)) from error
-
-        return response
+class WiziShopClient(ClientMixin):
+    def __init__(self, username: str, password: str, timeout: int = 10) -> None:
+        self.account = self._get_account(username=username, password=password)
+        self._client = httpx.Client(headers=self.account.headers, timeout=timeout)
 
     def get_products(
         self,
@@ -43,7 +28,7 @@ class SyncClient(WiziShopMixin):
         sku: str | None = None,
         sort: SortableField | None = None,
     ) -> ProductResponse:
-        params = self._build_product_params(
+        params = self._build_params(
             limit=limit,
             page=page,
             status=status,
@@ -52,13 +37,10 @@ class SyncClient(WiziShopMixin):
         )
         response = self._request(
             method="GET",
-            url=f"{self.API_URL}/shops/{self._shop_id}/products",
+            url=f"{self.BASE_URL}/shops/{self.account.shop_id}/products",
             params=params,
         )
-        return self._handle_validation(
-            response=response,
-            response_model=ProductResponse,
-        )
+        return self._handle_validation(response, response_model=ProductResponse)
 
     def update_sku_stock(
         self,
@@ -68,10 +50,34 @@ class SyncClient(WiziShopMixin):
     ) -> WiziShopResponse:
         response = self._request(
             method="PUT",
-            url=f"{self.API_URL}/shops/{self._shop_id}/skus/{sku}",
+            url=f"{self.BASE_URL}/shops/{self.account.shop_id}/skus/{sku}",
             json={"method": method, "stock": stock},
         )
-        return WiziShopResponse(
-            status_code=response.status_code,
-            content=response.text,
-        )
+        return self._handle_validation(response, response_model=WiziShopResponse)
+
+    def close(self) -> None:
+        self._client.close()
+
+    def _request(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: QueryParams | None = None,
+        json: JsonValue | None = None,
+    ) -> JsonValue:
+        with self._handle_response():
+            response = self._client.request(method, url, params=params, json=json)
+            response.raise_for_status()
+            return cast(JsonValue, response.json())
+
+    def __enter__(self) -> WiziShopClient:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None = None,
+        exc_value: BaseException | None = None,
+        traceback: TracebackType | None = None,
+    ) -> None:
+        self.close()

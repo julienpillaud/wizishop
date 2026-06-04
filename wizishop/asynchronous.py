@@ -1,4 +1,5 @@
-from typing import Any
+from types import TracebackType
+from typing import cast
 
 import httpx
 
@@ -10,32 +11,16 @@ from wizishop.entities.product import (
 )
 from wizishop.entities.response import WiziShopResponse
 from wizishop.entities.sku import UpdateStockMethod
-from wizishop.exceptions import WiziShopError
-from wizishop.mixin import WiziShopMixin
+from wizishop.mixin import ClientMixin
+from wizishop.types import JsonValue, QueryParams
 
 
-class AsyncClient(WiziShopMixin):
-    def __init__(self, shop_id: str, headers: dict[str, str]) -> None:
-        self._headers = headers
-        self._shop_id = shop_id
+class AsyncWiziShopClient(ClientMixin):
+    def __init__(self, username: str, password: str, timeout: int = 10) -> None:
+        self.account = self._get_account(username=username, password=password)
+        self._client = httpx.AsyncClient(headers=self.account.headers, timeout=timeout)
 
-    async def _request_async(
-        self,
-        method: str,
-        url: str,
-        params: dict[str, Any] | None = None,
-        json: Any | None = None,
-    ) -> httpx.Response:
-        try:
-            async with httpx.AsyncClient(headers=self._headers, timeout=2) as client:
-                response = await client.request(method, url, params=params, json=json)
-                response.raise_for_status()
-        except httpx.HTTPError as error:
-            raise WiziShopError(str(error)) from error
-
-        return response
-
-    async def get_products_async(
+    async def get_products(
         self,
         limit: int = DEFAULT_PAGINATION_LIMIT,
         page: int = 1,
@@ -43,35 +28,56 @@ class AsyncClient(WiziShopMixin):
         sku: str | None = None,
         sort: SortableField | None = None,
     ) -> ProductResponse:
-        params = self._build_product_params(
+        params = self._build_params(
             limit=limit,
             page=page,
             status=status,
             sku=sku,
             sort=sort,
         )
-        response = await self._request_async(
+        response = await self._request(
             method="GET",
-            url=f"{self.API_URL}/shops/{self._shop_id}/products",
+            url=f"{self.BASE_URL}/shops/{self.account.shop_id}/products",
             params=params,
         )
-        return self._handle_validation(
-            response=response,
-            response_model=ProductResponse,
-        )
+        return self._handle_validation(response, response_model=ProductResponse)
 
-    async def update_sku_stock_async(
+    async def update_sku_stock(
         self,
         sku: str,
         stock: int,
         method: UpdateStockMethod = "replace",
     ) -> WiziShopResponse:
-        response = await self._request_async(
+        response = await self._request(
             method="PUT",
-            url=f"{self.API_URL}/shops/{self._shop_id}/skus/{sku}",
+            url=f"{self.BASE_URL}/shops/{self.account.shop_id}/skus/{sku}",
             json={"method": method, "stock": stock},
         )
-        return WiziShopResponse(
-            status_code=response.status_code,
-            content=response.text,
-        )
+        return self._handle_validation(response, response_model=WiziShopResponse)
+
+    async def aclose(self) -> None:
+        await self._client.aclose()
+
+    async def _request(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: QueryParams | None = None,
+        json: JsonValue | None = None,
+    ) -> JsonValue:
+        with self._handle_response():
+            response = await self._client.request(method, url, params=params, json=json)
+            response.raise_for_status()
+            return cast(JsonValue, response.json())
+
+    async def __aenter__(self) -> AsyncWiziShopClient:
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None = None,
+        exc_value: BaseException | None = None,
+        traceback: TracebackType | None = None,
+    ) -> None:
+        await self.aclose()

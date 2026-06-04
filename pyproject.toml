@@ -4,8 +4,8 @@ name = "wizishop"
 dynamic = ["version"]
 requires-python = ">=3.14"
 dependencies = [
-    "httpx>=0.28.1",
-    "pydantic>=2.13.4",
+    "httpx==0.28.1",
+    "pydantic==2.13.4",
 ]
 
 [dependency-groups]
@@ -13,9 +13,9 @@ dev = [
     "mypy==2.1.0",
     "pydantic-settings==2.14.1",
     "pytest==9.0.3",
-    "pytest-asyncio==1.3.0",
-    "ruff==0.15.13",
-    "ty==0.0.35",
+    "pytest-asyncio==1.4.0",
+    "ruff==0.15.15",
+    "ty==0.0.43",
 ]
 
 [tool.ruff]
@@ -34,7 +34,7 @@ select = [
     "ANN", # flake8-annotations
 ]
 ignore = [
-    "ANN401", # any-type
+    "SIM117", # multiple-with-statements
 ]
 
 [tool.ty.terminal]
@@ -47,6 +47,8 @@ disable_error_code = [
 plugins = ['pydantic.mypy']
 
 [tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
 log_cli = true
 log_cli_level = "info"

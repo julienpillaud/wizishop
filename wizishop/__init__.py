@@ -1,2 +1,2 @@
-from .client import WiziShopClient as WiziShopClient
-from .exceptions import WiziShopError as WiziShopError
+from .asynchronous import AsyncWiziShopClient as AsyncWiziShopClient
+from .synchronous import WiziShopClient as WiziShopClient

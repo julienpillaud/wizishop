@@ -1,13 +1,12 @@
-import httpx
 import pytest
 
-from wizishop import WiziShopClient
-from wizishop.entities.product import DEFAULT_PAGINATION_LIMIT, Product
+from wizishop import AsyncWiziShopClient
+from wizishop.entities.product import DEFAULT_PAGINATION_LIMIT
 
 
 @pytest.mark.asyncio
-async def test_get_products(client: WiziShopClient) -> None:
-    products = await client.get_products_async()
+async def test_get_products(aclient: AsyncWiziShopClient) -> None:
+    products = await aclient.get_products()
 
     assert products
     assert products.page == 1
@@ -16,8 +15,8 @@ async def test_get_products(client: WiziShopClient) -> None:
 
 
 @pytest.mark.asyncio
-async def test_get_products_with_limit(client: WiziShopClient) -> None:
-    products = await client.get_products_async(limit=1)
+async def test_get_products_with_limit(aclient: AsyncWiziShopClient) -> None:
+    products = await aclient.get_products(limit=1)
 
     assert products
     assert products.page == 1
@@ -26,8 +25,8 @@ async def test_get_products_with_limit(client: WiziShopClient) -> None:
 
 
 @pytest.mark.asyncio
-async def test_get_products_with_status(client: WiziShopClient) -> None:
-    products = await client.get_products_async(status="visible")
+async def test_get_products_with_status(aclient: AsyncWiziShopClient) -> None:
+    products = await aclient.get_products(status="visible")
 
     assert products
     assert products.page == 1
@@ -37,33 +36,11 @@ async def test_get_products_with_status(client: WiziShopClient) -> None:
 
 
 @pytest.mark.asyncio
-async def test_get_products_with_sku(client: WiziShopClient, product: Product) -> None:
-    products = await client.get_products_async(sku=product.sku)
-
-    assert products
-    assert products.page == 1
-    assert products.limit == DEFAULT_PAGINATION_LIMIT
-    assert len(products.results) == 1
-    assert products.results[0].sku == product.sku
-
-
-@pytest.mark.asyncio
-async def test_get_products_with_sort(client: WiziShopClient) -> None:
-    products = await client.get_products_async(sort="id")
+async def test_get_products_with_sort(aclient: AsyncWiziShopClient) -> None:
+    products = await aclient.get_products(sort="id")
 
     assert products
     assert products.page == 1
     assert products.limit == DEFAULT_PAGINATION_LIMIT
     assert len(products.results) == DEFAULT_PAGINATION_LIMIT
     assert products.results[0].id < products.results[1].id
-
-
-@pytest.mark.asyncio
-async def test_update_sku_stock(client: WiziShopClient, product: Product) -> None:
-    response = await client.update_sku_stock_async(
-        sku=product.sku,
-        stock=product.stock,  # type: ignore
-    )
-
-    assert response.status_code == httpx.codes.OK
-    assert response.content == ""

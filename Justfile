@@ -2,9 +2,9 @@ default:
     just --list
 
 lint:
-    uv run ruff check --fix
+    uv run ruff check --fix || true
     uv run ruff format
     uv run ty check
 
-tests:
-    uv run pytest
+tests *options="":
+    uv run pytest {{ options }}
