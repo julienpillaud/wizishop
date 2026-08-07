@@ -2,8 +2,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-import httpx
-from httpx import HTTPStatusError
+import httpx2
 from pydantic import TypeAdapter, ValidationError
 
 from wizishop.entities.account import Account
@@ -20,7 +19,7 @@ class ClientMixin:
     BASE_URL = "https://api.wizishop.com/v3"
 
     def _get_account(self, username: str, password: str) -> Account:
-        with httpx.Client(timeout=3) as client:
+        with httpx2.Client(timeout=3) as client:
             with self._handle_response():
                 response = client.post(
                     f"{self.BASE_URL}/auth/login",
@@ -35,7 +34,7 @@ class ClientMixin:
     def _handle_response(self) -> Iterator[None]:
         try:
             yield
-        except HTTPStatusError as error:
+        except httpx2.HTTPStatusError as error:
             raise WiziShopAPIError(error.response.text) from error
         except Exception as error:
             raise WiziShopError(str(error)) from error

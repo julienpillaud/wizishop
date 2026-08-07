@@ -1,7 +1,6 @@
-from types import TracebackType
 from typing import cast
 
-import httpx
+import httpx2
 
 from wizishop.entities.product import (
     DEFAULT_PAGINATION_LIMIT,
@@ -16,9 +15,34 @@ from wizishop.types import JsonValue, QueryParams
 
 
 class WiziShopClient(ClientMixin):
-    def __init__(self, username: str, password: str, timeout: int = 10) -> None:
+    def __init__(
+        self,
+        username: str,
+        password: str,
+        http_client: httpx2.Client,
+    ) -> None:
+        self._http_client = http_client
         self.account = self._get_account(username=username, password=password)
-        self._client = httpx.Client(headers=self.account.headers, timeout=timeout)
+        self.headers = {"Authorization": f"Bearer {self.account.token}"}
+
+    def request(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: QueryParams | None = None,
+        json: JsonValue | None = None,
+    ) -> JsonValue:
+        with self._handle_response():
+            response = self._http_client.request(
+                method,
+                url,
+                params=params,
+                json=json,
+                headers=self.headers,
+            )
+            response.raise_for_status()
+            return cast(JsonValue, response.json())
 
     def get_products(
         self,
@@ -35,7 +59,7 @@ class WiziShopClient(ClientMixin):
             sku=sku,
             sort=sort,
         )
-        response = self._request(
+        response = self.request(
             method="GET",
             url=f"{self.BASE_URL}/shops/{self.account.shop_id}/products",
             params=params,
@@ -48,36 +72,9 @@ class WiziShopClient(ClientMixin):
         stock: int,
         method: UpdateStockMethod = "replace",
     ) -> WiziShopResponse:
-        response = self._request(
+        response = self.request(
             method="PUT",
             url=f"{self.BASE_URL}/shops/{self.account.shop_id}/skus/{sku}",
             json={"method": method, "stock": stock},
         )
         return self._handle_validation(response, response_model=WiziShopResponse)
-
-    def close(self) -> None:
-        self._client.close()
-
-    def _request(
-        self,
-        method: str,
-        url: str,
-        *,
-        params: QueryParams | None = None,
-        json: JsonValue | None = None,
-    ) -> JsonValue:
-        with self._handle_response():
-            response = self._client.request(method, url, params=params, json=json)
-            response.raise_for_status()
-            return cast(JsonValue, response.json())
-
-    def __enter__(self) -> WiziShopClient:
-        return self
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None = None,
-        exc_value: BaseException | None = None,
-        traceback: TracebackType | None = None,
-    ) -> None:
-        self.close()

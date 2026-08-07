@@ -1,41 +1,56 @@
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator
 
+import httpx2
 import pytest
-import pytest_asyncio
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from wizishop import AsyncWiziShopClient, WiziShopClient
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(
-        extra="ignore",
-        frozen=True,
-        env_file=".env",
-    )
+    model_config = SettingsConfigDict(env_file=".env")
 
     username: str
     password: str
 
 
 @pytest.fixture(scope="session")
-def settings() -> Settings:
-    return Settings()  # ty: ignore[missing-argument]
+def anyio_backend() -> str:
+    return "asyncio"
 
 
 @pytest.fixture(scope="session")
-def client(settings: Settings) -> Iterator[WiziShopClient]:
-    with WiziShopClient(
+def settings() -> Settings:
+    return Settings()
+
+
+@pytest.fixture(scope="session")
+def http_client() -> httpx2.Client:
+    return httpx2.Client(timeout=10)
+
+
+@pytest.fixture(scope="session")
+def client(settings: Settings, http_client: httpx2.Client) -> WiziShopClient:
+    return WiziShopClient(
         username=settings.username,
         password=settings.password,
-    ) as client:
+        http_client=http_client,
+    )
+
+
+@pytest.fixture(scope="session")
+async def ahttp_client() -> AsyncIterator[httpx2.AsyncClient]:
+    async with httpx2.AsyncClient(timeout=10) as client:
         yield client
 
 
-@pytest_asyncio.fixture(scope="session")
-async def aclient(settings: Settings) -> AsyncIterator[AsyncWiziShopClient]:
-    async with AsyncWiziShopClient(
+@pytest.fixture(scope="session")
+async def aclient(
+    settings: Settings,
+    ahttp_client: httpx2.AsyncClient,
+) -> AsyncWiziShopClient:
+    return AsyncWiziShopClient(
         username=settings.username,
         password=settings.password,
-    ) as client:
-        yield client
+        http_client=ahttp_client,
+    )
