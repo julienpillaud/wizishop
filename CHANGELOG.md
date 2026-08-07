@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/julienpillaud/wizishop/compare/0.4.0...0.5.0) (2026-08-07)
+
+
+### Features
+
+* improve client ([#7](https://github.com/julienpillaud/wizishop/issues/7)) ([86e90cf](https://github.com/julienpillaud/wizishop/commit/86e90cf3774597c97b585216cf2efab582011c6c))
+
 ## [0.4.0](https://github.com/julienpillaud/wizishop/compare/0.3.1...0.4.0) (2026-06-04)
 
 
