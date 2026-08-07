@@ -4,7 +4,7 @@ from wizishop import AsyncWiziShopClient
 from wizishop.entities.product import DEFAULT_PAGINATION_LIMIT
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_get_products(aclient: AsyncWiziShopClient) -> None:
     products = await aclient.get_products()
 
@@ -14,7 +14,7 @@ async def test_get_products(aclient: AsyncWiziShopClient) -> None:
     assert len(products.results) == DEFAULT_PAGINATION_LIMIT
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_get_products_with_limit(aclient: AsyncWiziShopClient) -> None:
     products = await aclient.get_products(limit=1)
 
@@ -24,7 +24,7 @@ async def test_get_products_with_limit(aclient: AsyncWiziShopClient) -> None:
     assert len(products.results) == 1
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_get_products_with_status(aclient: AsyncWiziShopClient) -> None:
     products = await aclient.get_products(status="visible")
 
@@ -35,7 +35,7 @@ async def test_get_products_with_status(aclient: AsyncWiziShopClient) -> None:
     assert all(product.status == "visible" for product in products.results)
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_get_products_with_sort(aclient: AsyncWiziShopClient) -> None:
     products = await aclient.get_products(sort="id")
 
