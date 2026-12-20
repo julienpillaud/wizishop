@@ -1,3 +1,14 @@
-from typing import Literal
+from enum import StrEnum
 
-UpdateStockMethod = Literal["replace", "increase", "decrease"]
+from pydantic import BaseModel
+
+
+class UpdateStockMethod(StrEnum):
+    REPLACE = "replace"
+    INCREASE = "increase"
+    DECREASE = "decrease"
+
+
+class Sku(BaseModel):
+    sku: str
+    stock: int
