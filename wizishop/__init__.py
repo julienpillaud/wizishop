@@ -1,2 +1,13 @@
-from .asynchronous import AsyncWiziShopClient as AsyncWiziShopClient
-from .synchronous import WiziShopClient as WiziShopClient
+from .asynchronous.base import AsyncWiziShopClient as AsyncWiziShopClient
+from .entities.product import Product as Product
+from .entities.product import ProductCreate as ProductCreate
+from .entities.product import ProductCreated as ProductCreated
+from .entities.product import ProductDetail as ProductDetail
+from .entities.product import ProductResponse as ProductResponse
+from .entities.product import ProductStatus as ProductStatus
+from .entities.product import ProductUpdate as ProductUpdate
+from .entities.product import ProductVisibility as ProductVisibility
+from .entities.product import SortableField as SortableField
+from .entities.sku import Sku as Sku
+from .entities.sku import UpdateStockMethod as UpdateStockMethod
+from .synchronous.base import WiziShopClient as WiziShopClient

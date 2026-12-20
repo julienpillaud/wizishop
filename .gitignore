@@ -1,18 +1,9 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info/
+.idea/
+.env
 
-# Cache
-.mypy_cache/
+.venv/
+*.egg-info/
+**/__pycache__/
+**/*.py[oc]
 .pytest_cache/
 .ruff_cache/
-
-# Virtual environments
-.venv/
-
-# Environment variables
-.env
