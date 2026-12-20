@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/julienpillaud/wizishop/compare/0.5.0...0.6.0) (2026-12-20)
+
+
+### Features
+
+* products and skus resources with get, update and visibility ([#9](https://github.com/julienpillaud/wizishop/issues/9)) ([bf7ebd6](https://github.com/julienpillaud/wizishop/commit/bf7ebd6ae2d349d1e6a5ab097a71ba1b8487e826))
+
 ## [0.5.0](https://github.com/julienpillaud/wizishop/compare/0.4.0...0.5.0) (2026-08-07)
 
 
